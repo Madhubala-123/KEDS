@@ -1,0 +1,473 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KEDS study guide</title><style>body{background:#0d1117;color:#e6edf3;font:16px system-ui;margin:0 auto;max-width:1000px;padding:24px}h1,h2{color:#79c0ff}details{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin:12px 0}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1117;padding:16px;border-radius:6px;line-height:1.5}button,input{font:inherit;padding:10px;border-radius:6px;border:1px solid #64748b;background:#21262d;color:white}input{width:90%}button{cursor:pointer}small{color:#a5b4c5}label{font-weight:bold}</style><h1>KEDS Practical Study Guide</h1><p>DSA16 · 10 sets · 40 compact practice programs</p><p>For revision and authorized reference use. Outputs are illustrative unless deterministic. Synthetic data is used when no dataset is supplied; some large-data tasks are scaled-down demonstrations. Run each program separately in Colab. Install missing packages using pip.</p><input id="search" placeholder="Search topic or set..." oninput="filter()">
+<section><h2>Set 1</h2>
+<details data-search="1 Airline refund expert system Illustrative policy; S4 Q1, S6 Q1"><summary>Set 1 · Q1 — Airline refund expert system</summary><p><small>Illustrative policy; S4 Q1, S6 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">fare=input(&#x27;Fare: &#x27;).lower()
+h=int(input(&#x27;Hours: &#x27;)); reason=input(&#x27;Reason: &#x27;).lower()
+price=float(input(&#x27;Price: &#x27;)); tier=input(&#x27;Tier: &#x27;).lower()
+claims=int(input(&#x27;Claims: &#x27;))
+rules=[(reason==&#x27;airline&#x27;,&#x27;Approve&#x27;,&#x27;Airline cancellation&#x27;),(reason==&#x27;medical&#x27;,&#x27;Escalate&#x27;,&#x27;Medical&#x27;),(claims&gt;=5,&#x27;Escalate&#x27;,&#x27;Excess claims&#x27;),(price&gt;=50000,&#x27;Escalate&#x27;,&#x27;High price&#x27;),(reason==&#x27;duplicate&#x27;,&#x27;Escalate&#x27;,&#x27;Duplicate&#x27;),(tier==&#x27;platinum&#x27; and h&gt;=24,&#x27;Approve&#x27;,&#x27;Membership&#x27;),(fare==&#x27;business&#x27; and h&gt;=12,&#x27;Approve&#x27;,&#x27;Business&#x27;),(fare==&#x27;flexible&#x27; and h&gt;=6,&#x27;Approve&#x27;,&#x27;Flexible&#x27;),(fare==&#x27;economy&#x27; and h&gt;=48,&#x27;Approve&#x27;,&#x27;Early request&#x27;),(h&lt;2,&#x27;Reject&#x27;,&#x27;Late&#x27;),(fare==&#x27;non-refundable&#x27;,&#x27;Reject&#x27;,&#x27;Fare restriction&#x27;),(reason==&#x27;personal&#x27; and h&lt;24,&#x27;Reject&#x27;,&#x27;Personal&#x27;)]
+fired=[]
+for i,(ok,d,why) in enumerate(rules,1):
+    if ok: print(&#x27;Rule&#x27;,i,why); fired.append((d,why))
+print(&#x27;Decision:&#x27;,fired[0] if fired else &#x27;Escalate&#x27;)</pre><label>Sample input</label><pre>economy
+72
+personal
+6000
+platinum
+6</pre><label>Expected output / observation</label><pre>Rule 3 Excess claims
+Rule 6 Membership
+Rule 9 Early request
+Decision: (&#x27;Escalate&#x27;, &#x27;Excess claims&#x27;)</pre></details>
+<details data-search="1 Greenhouse truth table S6 Q2"><summary>Set 1 · Q2 — Greenhouse truth table</summary><p><small>S6 Q2</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from itertools import product
+models=[]
+print(&#x27;L E H V KB&#x27;)
+for L,E,H,V in product([0,1],repeat=4):
+    kb=(not(L and E) or V) and (not H or L) and E and H
+    print(L,E,H,V,int(kb))
+    if kb: models.append(V)
+print(&#x27;Entails V:&#x27;,all(models))
+print(&#x27;Entails NOT V:&#x27;,not any(models))</pre><label>Sample input</label><pre>E=H=True (embedded)</pre><label>Expected output / observation</label><pre>16 rows; only 1 1 1 1 satisfies KB.
+Entails V: True
+Entails NOT V: False</pre></details>
+<details data-search="1 Bookstore pie chart S7 Q3"><summary>Set 1 · Q3 — Bookstore pie chart</summary><p><small>S7 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import matplotlib.pyplot as plt
+labels=[&#x27;Fiction&#x27;, &#x27;Mystery&#x27;, &#x27;Science&#x27;, &#x27;History&#x27;, &#x27;Biography&#x27;, &#x27;Self-help&#x27;, &#x27;Comics&#x27;]
+values=[14, 9, 6, 5, 7, 11, 8]
+print([round(100*x/sum(values),1) for x in values])
+plt.pie(values,labels=labels,autopct=&#x27;%1.1f%%&#x27;)
+plt.title(&#x27;Bookstore Sales&#x27;); plt.show()</pre><label>Sample input</label><pre>Embedded counts</pre><label>Expected output / observation</label><pre>Pie chart; 23.3, 15.0, 10.0, 8.3, 11.7, 18.3, 13.3 percent.</pre></details>
+<details data-search="1 University course advising ontology S5 Q1; eligibility axiom for one elective"><summary>Set 1 · Q4 — University course advising ontology</summary><p><small>S5 Q1; eligibility axiom for one elective</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code"># Colab: run !pip -q install owlready2 in a separate cell
+from owlready2 import *
+o=get_ontology(&#x27;http://example.org/advice.owl&#x27;)
+with o:
+    class Course(Thing): pass
+    class CoreCourse(Course): pass
+    class ElectiveCourse(Course): pass
+    class Topic(Thing): pass
+    class DatabaseTopic(Topic): pass
+    class SQL(DatabaseTopic): pass
+    class Student(Thing): pass
+    class hasCompleted(ObjectProperty): domain=[Student]; range=[Course]
+    class requiresPrerequisite(ObjectProperty): domain=[ElectiveCourse]; range=[Topic]
+    class coversTopic(ObjectProperty): domain=[Course]; range=[Topic]
+    db=DatabaseTopic(&#x27;database&#x27;); sql=SQL(&#x27;sql&#x27;)
+    c=CoreCourse(&#x27;DatabaseSystems&#x27;); c.coversTopic=[db]
+    s=CoreCourse(&#x27;SQLCourse&#x27;); s.coversTopic=[sql]
+    e=ElectiveCourse(&#x27;DataMining&#x27;); e.requiresPrerequisite=[db]
+    aliases={&#x27;DBMS&#x27;:c,&#x27;Database Systems&#x27;:c,&#x27;SQL&#x27;:s}
+    ravi=Student(&#x27;Ravi&#x27;); ravi.hasCompleted=[aliases[&#x27;DBMS&#x27;]]
+    arun=Student(&#x27;Arun&#x27;); arun.hasCompleted=[aliases[&#x27;SQL&#x27;]]
+    class Eligible(Student):
+        equivalent_to=[Student &amp; hasCompleted.some(Course &amp; coversTopic.some(DatabaseTopic))]
+with o: sync_reasoner(debug=0)
+for x in [ravi,arun]: print(x.name, &#x27;Data Mining&#x27; if isinstance(x,Eligible) else &#x27;None inferred&#x27;)</pre><label>Sample input</label><pre>DBMS, SQL (embedded); Java runtime required</pre><label>Expected output / observation</label><pre>Ravi Data Mining
+Arun Data Mining</pre></details>
+</section>
+<section><h2>Set 2</h2>
+<details data-search="2 Library semantic network S7 Q1"><summary>Set 2 · Q1 — Library semantic network</summary><p><small>S7 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import networkx as nx
+G=nx.MultiDiGraph()
+def link(a,b,r): G.add_edge(a,b,relation=r)
+for genre in [&#x27;Fantasy&#x27;,&#x27;Mystery&#x27;,&#x27;Science&#x27;,&#x27;History&#x27;,&#x27;Comics&#x27;]:
+    link(genre,&#x27;Book&#x27;,&#x27;is-a&#x27;)
+    for i in range(10):
+        book=genre+str(i+1)
+        link(book,genre,&#x27;is-a&#x27;); link(book,&#x27;Author&#x27;+str(i),&#x27;written-by&#x27;)
+        link(book,genre+&#x27;Series&#x27;,&#x27;part-of-series&#x27;)
+link(&#x27;Fantasy&#x27;,&#x27;Children&#x27;,&#x27;has-property&#x27;)
+def props(n):
+    p=set()
+    for _,v,d in G.out_edges(n,data=True):
+        if d[&#x27;relation&#x27;]==&#x27;has-property&#x27;: p.add(v)
+        if d[&#x27;relation&#x27;]==&#x27;is-a&#x27;: p |= props(v)
+    return p
+books=[n for n in G if n.startswith(&#x27;Fantasy&#x27;) and n[7:].isdigit()]
+print([b for b in books if &#x27;Children&#x27; in props(b)])</pre><label>Sample input</label><pre>Synthetic catalogue: 50 books, five genres</pre><label>Expected output / observation</label><pre>Fantasy1 through Fantasy10 qualify.</pre></details>
+<details data-search="2 ATM resolution refutation "><summary>Set 2 · Q2 — ATM resolution refutation</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from itertools import combinations
+clauses={frozenset(x) for x in [[&#x27;~A&#x27;,&#x27;B&#x27;],[&#x27;~B&#x27;,&#x27;C&#x27;],[&#x27;A&#x27;],[&#x27;~C&#x27;]]}
+def neg(x): return x[1:] if x.startswith(&#x27;~&#x27;) else &#x27;~&#x27;+x
+while True:
+    new=set()
+    for a,b in combinations(clauses,2):
+        for x in a:
+            if neg(x) in b:
+                r=(a-{x}) | (b-{neg(x)})
+                if not r: print(&#x27;Empty clause: C proved&#x27;); break
+                new.add(r)
+        else: continue
+        break
+    else:
+        if new &lt;= clauses: print(&#x27;Not proved&#x27;); break
+        clauses |= new
+        continue
+    break</pre><label>Sample input</label><pre>A → B, B → C, A, negated goal ¬C</pre><label>Expected output / observation</label><pre>Empty clause: C proved</pre></details>
+<details data-search="2 Transport bar chart S10 Q4"><summary>Set 2 · Q3 — Transport bar chart</summary><p><small>S10 Q4</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import matplotlib.pyplot as plt
+labels=[&#x27;Walk&#x27;, &#x27;Bicycle&#x27;, &#x27;Bus&#x27;, &#x27;Metro&#x27;, &#x27;Two-wheeler&#x27;, &#x27;Car&#x27;, &#x27;Auto-rickshaw&#x27;]; counts=[8, 12, 30, 18, 20, 9, 3]
+p=[100*x/sum(counts) for x in counts]
+b=plt.bar(labels,p)
+plt.bar_label(b,fmt=&#x27;%.1f%%&#x27;); plt.xticks(rotation=25)
+plt.ylabel(&#x27;Percentage&#x27;); plt.title(&#x27;Travel Modes&#x27;); plt.show()</pre><label>Sample input</label><pre>Embedded counts</pre><label>Expected output / observation</label><pre>Bar chart: 8%, 12%, 30%, 18%, 20%, 9%, 3%.</pre></details>
+<details data-search="2 Music listener clustering S8 Q3, S9 Q3"><summary>Set 2 · Q4 — Music listener clustering</summary><p><small>S8 Q3, S9 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans,AgglomerativeClustering
+from sklearn.metrics import silhouette_score,davies_bouldin_score
+from scipy.cluster.hierarchy import linkage,dendrogram
+X=StandardScaler().fit_transform(np.random.default_rng(42).random((8000,5)))
+ks=range(2,7); models=[KMeans(k,n_init=10,random_state=42).fit(X) for k in ks]
+scores=[silhouette_score(X,m.labels_,sample_size=1000,random_state=42) for m in models]
+plt.plot(list(ks),[m.inertia_ for m in models]); plt.show()
+k=list(ks)[np.argmax(scores)]; print(&#x27;Best k:&#x27;,k)
+a=AgglomerativeClustering(n_clusters=k).fit_predict(X)
+for y in [models[np.argmax(scores)].labels_,a]:
+    print(silhouette_score(X,y,sample_size=1000,random_state=42),davies_bouldin_score(X,y))
+dendrogram(linkage(X[:150],method=&#x27;ward&#x27;)); plt.show()</pre><label>Sample input</label><pre>Synthetic 8000 × 5 features</pre><label>Expected output / observation</label><pre>Elbow chart, selected k, two metric pairs, sample dendrogram.</pre></details>
+</section>
+<section><h2>Set 3</h2>
+<details data-search="3 Electricity RDF knowledge graph "><summary>Set 3 · Q1 — Electricity RDF knowledge graph</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from rdflib import Graph,Namespace,RDF
+G=Graph(); N=Namespace(&#x27;http://example.org/power/&#x27;)
+G.bind(&#x27;p&#x27;,N)
+for a,r,b in [(&#x27;Plant&#x27;,&#x27;feeds&#x27;,&#x27;Sub1&#x27;),(&#x27;Sub1&#x27;,&#x27;feeds&#x27;,&#x27;Transformer&#x27;),(&#x27;Transformer&#x27;,&#x27;feeds&#x27;,&#x27;F1&#x27;),(&#x27;F1&#x27;,&#x27;serves&#x27;,&#x27;Area1&#x27;),(&#x27;Sub1&#x27;,&#x27;locatedIn&#x27;,&#x27;District1&#x27;)]: G.add((N[a],N[r],N[b]))
+for a,t in [(&#x27;Plant&#x27;,&#x27;Station&#x27;),(&#x27;Sub1&#x27;,&#x27;Substation&#x27;),(&#x27;Transformer&#x27;,&#x27;TransformerType&#x27;),(&#x27;F1&#x27;,&#x27;Feeder&#x27;),(&#x27;Area1&#x27;,&#x27;ConsumerArea&#x27;)]: G.add((N[a],RDF.type,N[t]))
+for row in G.query(&#x27;SELECT ?area WHERE { p:Sub1 p:feeds*/p:serves ?area }&#x27;): print(&#x27;Dependent:&#x27;,row.area.split(&#x27;/&#x27;)[-1])
+for row in G.query(&#x27;SELECT ?a WHERE { ?f p:serves ?a } GROUP BY ?a HAVING(COUNT(DISTINCT ?f)=1)&#x27;): print(&#x27;Single feeder:&#x27;,row.a.split(&#x27;/&#x27;)[-1])</pre><label>Sample input</label><pre>Embedded RDF graph</pre><label>Expected output / observation</label><pre>Dependent: Area1
+Single feeder: Area1</pre></details>
+<details data-search="3 First-order unification "><summary>Set 3 · Q2 — First-order unification</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">def unify(a,b,s=None):
+    if s is None: s={}
+    def walk(x):
+        while isinstance(x,str) and x in s: x=s[x]
+        return x
+    def var(x): return isinstance(x,str) and x[0].isupper()
+    def occurs(v,x):
+        x=walk(x)
+        return v==x or (isinstance(x,tuple) and any(occurs(v,z) for z in x))
+    a,b=walk(a),walk(b)
+    if a==b: return s
+    if var(a):
+        if occurs(a,b): return None
+        s[a]=b; return s
+    if var(b): return unify(b,a,s)
+    if isinstance(a,tuple) and isinstance(b,tuple) and len(a)==len(b):
+        for x,y in zip(a,b):
+            s=unify(x,y,s)
+            if s is None: return None
+        return s
+    return None
+pairs=[((&#x27;borrowed&#x27;,&#x27;P&#x27;,&#x27;b204&#x27;),(&#x27;borrowed&#x27;,&#x27;ravi&#x27;,&#x27;b204&#x27;)),((&#x27;wrote&#x27;,&#x27;A&#x27;,&#x27;B&#x27;),(&#x27;wrote&#x27;,&#x27;kalki&#x27;,&#x27;ponniyin_selvan&#x27;)),((&#x27;f&#x27;,&#x27;X&#x27;,&#x27;X&#x27;),(&#x27;f&#x27;,&#x27;a&#x27;,&#x27;b&#x27;)),((&#x27;f&#x27;,&#x27;X&#x27;),(&#x27;f&#x27;,(&#x27;g&#x27;,&#x27;a&#x27;))),((&#x27;f&#x27;,&#x27;X&#x27;),(&#x27;f&#x27;,(&#x27;g&#x27;,&#x27;X&#x27;)))]
+for a,b in pairs: print(unify(a,b))</pre><label>Sample input</label><pre>Five embedded term pairs</pre><label>Expected output / observation</label><pre>{&#x27;P&#x27;: &#x27;ravi&#x27;}
+{&#x27;A&#x27;: &#x27;kalki&#x27;, &#x27;B&#x27;: &#x27;ponniyin_selvan&#x27;}
+None
+{&#x27;X&#x27;: (&#x27;g&#x27;, &#x27;a&#x27;)}
+None</pre></details>
+<details data-search="3 Admission data cleaning "><summary>Set 3 · Q3 — Admission data cleaning</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd
+import numpy as np
+df=pd.DataFrame({&#x27;Name&#x27;:[&#x27;Ravi&#x27;,&#x27;Ravi&#x27;,&#x27;Meena&#x27;,&#x27;Arun&#x27;],&#x27;State&#x27;:[&#x27; tamil nadu&#x27;,&#x27; tamil nadu&#x27;,&#x27;KERALA&#x27;,&#x27;Goa&#x27;],&#x27;Age&#x27;:[20,20,210,14],&#x27;Marks&#x27;:[85,85,None,70],&#x27;Income&#x27;:[50000,50000,9800000,None]})
+print(df.shape,df.isna().sum(),df.duplicated().sum())
+for c in [&#x27;Name&#x27;,&#x27;State&#x27;]: df[c]=df[c].str.strip().str.title()
+df=df.drop_duplicates(subset=&#x27;Name&#x27;).copy()
+df.loc[~df.Age.between(15,60),&#x27;Age&#x27;]=np.nan
+print(df.to_string(index=False)); print(df.isna().sum())</pre><label>Sample input</label><pre>Illustrative records with specified errors</pre><label>Expected output / observation</label><pre>One duplicate removed; Meena and Arun ages become NaN; state names standardized. Extreme income retained for review.</pre></details>
+<details data-search="3 Movie collaborative filtering "><summary>Set 3 · Q4 — Movie collaborative filtering</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd
+from sklearn.metrics.pairwise import cosine_similarity
+r=pd.DataFrame([[5,4,0],[4,5,3],[0,2,5]],index=[&#x27;U1&#x27;,&#x27;U2&#x27;,&#x27;U3&#x27;],columns=[&#x27;M1&#x27;,&#x27;M2&#x27;,&#x27;M3&#x27;])
+print(&#x27;Sparsity:&#x27;,(r==0).sum().sum()/r.size)
+u=cosine_similarity(r); i=cosine_similarity(r.T)
+print(&#x27;User-based prediction M3:&#x27;,(u[0,1:]*r.iloc[1:,2]).sum()/u[0,1:].sum())
+print(&#x27;Item-based prediction M3:&#x27;,(i[2,:2]*r.iloc[0,:2]).sum()/i[2,:2].sum())</pre><label>Sample input</label><pre>Small illustrative rating matrix; zero = unrated</pre><label>Expected output / observation</label><pre>Sparsity: 0.2222222222222222; two predicted ratings for M3. Use actual ratings file for full-scale analysis.</pre></details>
+</section>
+<section><h2>Set 4</h2>
+<details data-search="4 Printer expert system S1 Q1"><summary>Set 4 · Q1 — Printer expert system</summary><p><small>S1 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">power=input(&#x27;Powered on? yes/no: &#x27;).lower()
+connected=input(&#x27;Connected? yes/no: &#x27;).lower()
+if power==&#x27;no&#x27;: print(&#x27;Turn on printer&#x27;)
+elif connected==&#x27;no&#x27;: print(&#x27;Connect USB or Wi-Fi&#x27;)
+else: print(&#x27;Check paper, ink and print queue&#x27;)</pre><label>Sample input</label><pre>yes
+no</pre><label>Expected output / observation</label><pre>Connect USB or Wi-Fi</pre></details>
+<details data-search="4 First-order quantifiers "><summary>Set 4 · Q2 — First-order quantifiers</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">p={&#x27;Kavin&#x27;:{&#x27;Alpha&#x27;,&#x27;Beta&#x27;},&#x27;Latha&#x27;:{&#x27;Alpha&#x27;},&#x27;Mohan&#x27;:{&#x27;Beta&#x27;},&#x27;Nila&#x27;:{&#x27;Alpha&#x27;,&#x27;Beta&#x27;}}
+t={&#x27;Kavin&#x27;,&#x27;Latha&#x27;,&#x27;Nila&#x27;}; s={&#x27;Kavin&#x27;:88,&#x27;Mohan&#x27;:72,&#x27;Nila&#x27;:95}
+a=all(&#x27;Alpha&#x27; not in p[x] or x in t for x in p)
+b=any(&#x27;Beta&#x27; in p[x] and s[x]&gt;=90 for x in p)
+c=all(bool(p[x]) for x in p)
+d=not any(&#x27;Alpha&#x27; in p[x] and x not in t for x in p)
+e=all(&#x27;Beta&#x27; not in p[x] or s[x]&gt;=80 for x in p)
+print(a,b,c,d,e); print(&#x27;Duality:&#x27;,a==d)</pre><label>Sample input</label><pre>Given employee records</pre><label>Expected output / observation</label><pre>True True True True False
+Duality: True</pre></details>
+<details data-search="4 Scaling, binning and KNN "><summary>Set 4 · Q3 — Scaling, binning and KNN</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np,pandas as pd
+from sklearn.preprocessing import MinMaxScaler,StandardScaler,KBinsDiscretizer
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+x=np.array([150,250,450,700,900]).reshape(-1,1)
+print(MinMaxScaler().fit_transform(x).ravel()); print(StandardScaler().fit_transform(x).ravel()); print(x.ravel()/1000)
+b=np.array([5,9,12,18,20,22,27,30,36]); print([z.mean() for z in np.array_split(b,3)])
+print(KBinsDiscretizer(n_bins=3,encode=&#x27;ordinal&#x27;,strategy=&#x27;quantile&#x27;).fit_transform(b.reshape(-1,1)).ravel())
+r=np.random.default_rng(42); age=r.integers(18,60,600); mins=r.integers(100,5000,600)
+X=pd.get_dummies(pd.DataFrame({&#x27;age&#x27;:age,&#x27;minutes&#x27;:mins,&#x27;country&#x27;:r.choice([&#x27;IN&#x27;,&#x27;US&#x27;],600),&#x27;plan&#x27;:r.choice([&#x27;Free&#x27;,&#x27;Paid&#x27;],600)})).astype(float)
+y=(age&gt;35).astype(int)
+a,b,c,d=train_test_split(X,y,random_state=42)
+print(&#x27;Raw:&#x27;,KNeighborsClassifier().fit(a,c).score(b,d))
+s=StandardScaler().fit(a); print(&#x27;Scaled:&#x27;,KNeighborsClassifier().fit(s.transform(a),c).score(s.transform(b),d))</pre><label>Sample input</label><pre>Given vectors and synthetic 600 learners</pre><label>Expected output / observation</label><pre>Min-max, z-score, decimal values; bin means 8.67,20,31; raw/scaled accuracy. Categories generated with fixed known vocabulary.</pre></details>
+<details data-search="4 Coupon multi-armed bandit "><summary>Set 4 · Q4 — Coupon multi-armed bandit</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np
+p=[.1,.2,.3,.4,.5]
+for mode in [&#x27;epsilon&#x27;,&#x27;UCB&#x27;]:
+    r=np.random.default_rng(42); n=np.zeros(5); q=np.zeros(5); total=0
+    for t in range(1,1001):
+        if mode==&#x27;epsilon&#x27;: a=r.integers(5) if r.random()&lt;.1 else np.argmax(q)
+        else: a=np.argmin(n) if min(n)==0 else np.argmax(q+np.sqrt(2*np.log(t)/n))
+        reward=int(r.random()&lt;p[a]); total+=reward; n[a]+=1; q[a]+=(reward-q[a])/n[a]
+    print(mode,total,q)</pre><label>Sample input</label><pre>Hidden illustrative coupon probabilities</pre><label>Expected output / observation</label><pre>Both agents print total rewards and learned estimates.</pre></details>
+</section>
+<section><h2>Set 5</h2>
+<details data-search="5 Travel ontology S1 Q4"><summary>Set 5 · Q1 — Travel ontology</summary><p><small>S1 Q4</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code"># Colab: !pip -q install owlready2 in separate cell
+from owlready2 import *
+o=get_ontology(&#x27;http://example.org/travel.owl&#x27;)
+with o:
+    class Interest(Thing): pass
+    class AdventureInterest(Interest): pass
+    class CulturalInterest(Interest): pass
+    class WaterSport(AdventureInterest): pass
+    class ScubaDiving(WaterSport): pass
+    class TourPackage(Thing): pass
+    class Traveller(Thing): pass
+    class hasInterest(ObjectProperty): domain=[Traveller]; range=[Interest]
+    class offersActivity(ObjectProperty): domain=[TourPackage]; range=[Interest]
+    hike=AdventureInterest(&#x27;Hiking&#x27;); dive=ScubaDiving(&#x27;Diving&#x27;)
+    alias={&#x27;trekking&#x27;:hike,&#x27;hiking&#x27;:hike}
+    t=Traveller(&#x27;Ravi&#x27;); t.hasInterest=[alias[&#x27;trekking&#x27;]]
+    p=TourPackage(&#x27;MountainTour&#x27;); p.offersActivity=[hike]
+    print([x.name for x in TourPackage.instances() if set(x.offersActivity)&amp;set(t.hasInterest)])</pre><label>Sample input</label><pre>Traveller interest: trekking</pre><label>Expected output / observation</label><pre>[&#x27;MountainTour&#x27;]</pre></details>
+<details data-search="5 Modus Ponens and Tollens "><summary>Set 5 · Q2 — Modus Ponens and Tollens</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">rules=[(&#x27;PumpOn&#x27;,&#x27;TankFilling&#x27;),(&#x27;TankFilling&#x27;,&#x27;TapsHaveWater&#x27;),(&#x27;TapsHaveWater&#x27;,&#x27;GardenWatered&#x27;)]
+for facts in [{&#x27;PumpOn&#x27;},{&#x27;NOT GardenWatered&#x27;}]:
+    while True:
+        old=facts.copy()
+        for a,b in rules:
+            if a in facts: facts.add(b)
+            if &#x27;NOT &#x27;+b in facts: facts.add(&#x27;NOT &#x27;+a)
+        if old==facts: break
+    print(sorted(facts))</pre><label>Sample input</label><pre>PumpOn; NOT GardenWatered</pre><label>Expected output / observation</label><pre>All four positive facts; all four negated facts.</pre></details>
+<details data-search="5 Wine feature engineering and selection "><summary>Set 5 · Q3 — Wine feature engineering and selection</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd,numpy as np
+from sklearn.datasets import load_wine
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_selection import SelectKBest,f_classif,RFE,SelectFromModel
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+X,y=load_wine(return_X_y=True,as_frame=True)
+d=pd.date_range(&#x27;2024-01-01&#x27;,periods=len(X)); X[&#x27;day&#x27;]=d.day; X[&#x27;month&#x27;]=d.month; X[&#x27;weekday&#x27;]=d.dayofweek; X[&#x27;ratio&#x27;]=X.alcohol/X.malic_acid
+notes=[&#x27;dry red&#x27;,&#x27;red fruit&#x27;,&#x27;dry fruit&#x27;]; words=sorted(set(&#x27; &#x27;.join(notes).split()))
+a=np.array([[t.split().count(w)*(np.log(4/(1+sum(w in z.split() for z in notes)))+1) for w in words] for t in notes]); print(a/np.linalg.norm(a,axis=1,keepdims=True)); print(TfidfVectorizer().fit_transform(notes).toarray())
+a,b,c,d=train_test_split(X,y,stratify=y,random_state=42)
+for sel in [SelectKBest(f_classif,k=5),RFE(LogisticRegression(max_iter=2000),n_features_to_select=5),SelectFromModel(RandomForestClassifier(random_state=42))]:
+    m=make_pipeline(StandardScaler(),sel,LogisticRegression(max_iter=2000)).fit(a,c); print(sum(sel.get_support()),m.score(b,d))</pre><label>Sample input</label><pre>Wine dataset and three illustrative tasting notes</pre><label>Expected output / observation</label><pre>Matching TF-IDF matrices; selected feature counts and accuracies for three methods.</pre></details>
+<details data-search="5 Bike rental ensemble regression S7 Q4"><summary>Set 5 · Q4 — Bike rental ensemble regression</summary><p><small>S7 Q4</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np,pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor,GradientBoostingRegressor
+from sklearn.metrics import mean_absolute_error
+r=np.random.default_rng(42); n=730
+f=pd.DataFrame({&#x27;date&#x27;:pd.date_range(&#x27;2024-01-01&#x27;,periods=n),&#x27;temp&#x27;:r.uniform(10,35,n),&#x27;humidity&#x27;:r.uniform(30,90,n),&#x27;wind&#x27;:r.uniform(0,20,n)})
+f[&#x27;rentals&#x27;]=20+3*f.temp+r.normal(0,5,n); f[&#x27;month&#x27;]=f.date.dt.month; f[&#x27;weekday&#x27;]=f.date.dt.dayofweek; f[&#x27;holiday&#x27;]=(f.weekday&gt;=5).astype(int)
+f[&#x27;lag&#x27;]=f.rentals.shift(); f[&#x27;rolling&#x27;]=f.rentals.shift().rolling(7).mean(); f=f.dropna()
+X=f.drop(columns=[&#x27;date&#x27;,&#x27;rentals&#x27;]); y=f.rentals; k=int(.8*len(f))
+for m in [DecisionTreeRegressor(random_state=42),RandomForestRegressor(random_state=42),GradientBoostingRegressor(random_state=42)]:
+    m.fit(X.iloc[:k],y.iloc[:k]); print(type(m).__name__,mean_absolute_error(y.iloc[k:],m.predict(X.iloc[k:])))</pre><label>Sample input</label><pre>Illustrative single-station daily data</pre><label>Expected output / observation</label><pre>Three MAE values using chronological split. Extend by station for full dataset.</pre></details>
+</section>
+<section><h2>Set 6</h2>
+<details data-search="6 Scholarship knowledge base S8 Q2, S1 Q1; actual policy not supplied"><summary>Set 6 · Q1 — Scholarship knowledge base</summary><p><small>S8 Q2, S1 Q1; actual policy not supplied</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">facts={&#x27;low_income&#x27;,&#x27;good_marks&#x27;,&#x27;good_attendance&#x27;,&#x27;clean_record&#x27;}
+rules=[({&#x27;low_income&#x27;,&#x27;good_marks&#x27;,&#x27;good_attendance&#x27;,&#x27;clean_record&#x27;},&#x27;eligible&#x27;),({&#x27;eligible&#x27;},&#x27;Award&#x27;),({&#x27;bad_record&#x27;},&#x27;Reject&#x27;),({&#x27;borderline&#x27;},&#x27;Refer to Committee&#x27;)]
+def forward(f):
+    while True:
+        old=f.copy()
+        for a,b in rules:
+            if a&lt;=f: f.add(b)
+        if old==f:return f
+def backward(goal,seen=frozenset()):
+    if goal in facts:return True
+    if goal in seen:return False
+    return any(all(backward(x,seen|{goal}) for x in a) for a,b in rules if b==goal)
+print(&#x27;Eligible:&#x27;,backward(&#x27;eligible&#x27;))
+f=forward(facts.copy()); print(next((x for x in [&#x27;Reject&#x27;,&#x27;Award&#x27;,&#x27;Refer to Committee&#x27;] if x in f),&#x27;Refer to Committee&#x27;))</pre><label>Sample input</label><pre>Illustrative policy facts</pre><label>Expected output / observation</label><pre>Eligible: True
+Award</pre></details>
+<details data-search="6 Parking garage truth table S1 Q2"><summary>Set 6 · Q2 — Parking garage truth table</summary><p><small>S1 Q2</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from itertools import product
+models=[]
+print(&#x27;CC TP LS GO KB&#x27;)
+for CC,TP,LS,GO in product([0,1],repeat=4):
+    kb=(not(CC and TP) or GO) and (not LS or CC) and TP and LS
+    print(CC,TP,LS,GO,int(kb))
+    if kb: models.append(GO)
+print(&#x27;Entails GO:&#x27;,all(models))
+print(&#x27;Entails NOT GO:&#x27;,not any(models))</pre><label>Sample input</label><pre>TP=LS=True (embedded)</pre><label>Expected output / observation</label><pre>Only 1 1 1 1 satisfies KB; entails GO True, entails NOT GO False.</pre></details>
+<details data-search="6 Apriori association rules "><summary>Set 6 · Q3 — Apriori association rules</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from itertools import combinations
+T=[set(x) for x in [&#x27;125&#x27;,&#x27;24&#x27;,&#x27;23&#x27;,&#x27;124&#x27;,&#x27;13&#x27;,&#x27;23&#x27;,&#x27;13&#x27;,&#x27;1235&#x27;,&#x27;123&#x27;]]
+def count(s):return sum(s&lt;=t for t in T)
+L={frozenset(x) for x in &#x27;12345&#x27; if count({x})&gt;=2}; allsets=set(L); k=2
+while L:
+    C={a|b for a in L for b in L if len(a|b)==k}
+    L={s for s in C if all(frozenset(z) in allsets for z in combinations(s,k-1)) and count(s)&gt;=2}
+    allsets|=L; k+=1
+for s in sorted(allsets,key=lambda x:(len(x),sorted(x))):
+    print(&#x27;Frequent:&#x27;,sorted(s),count(s))
+    for n in range(1,len(s)):
+        for a in combinations(s,n):
+            a=set(a); b=s-a; conf=count(s)/count(a)
+            if conf&gt;=.7: print(sorted(a),&#x27;-&gt;&#x27;,sorted(b),&#x27;support&#x27;,round(count(s)/9,3),&#x27;confidence&#x27;,round(conf,3),&#x27;lift&#x27;,round(conf/(count(b)/9),3))</pre><label>Sample input</label><pre>Nine transactions from question; support count 2; confidence 70%</pre><label>Expected output / observation</label><pre>Frequent itemsets and strong rules; 5 → {1,2}: support 0.222, confidence 1.0, lift 2.25.</pre></details>
+<details data-search="6 Phishing SVM "><summary>Set 6 · Q4 — Phishing SVM</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report
+import numpy as np
+X,y=make_classification(n_samples=5000,n_features=40,weights=[.99,.01],flip_y=0,random_state=42)
+print(np.bincount(y)); a,b,c,d=train_test_split(X,y,stratify=y,random_state=42)
+for k in [&#x27;linear&#x27;,&#x27;rbf&#x27;]:
+    m=make_pipeline(StandardScaler(),SVC(kernel=k,class_weight=&#x27;balanced&#x27;)).fit(a,c); print(k,classification_report(d,m.predict(b),zero_division=0))</pre><label>Sample input</label><pre>Synthetic 5000-row practice subset of specified scale</pre><label>Expected output / observation</label><pre>Class counts [4950,50]; classification reports for linear and RBF.</pre></details>
+</section>
+<section><h2>Set 7</h2>
+<details data-search="7 Smartphone semantic network S2 Q1"><summary>Set 7 · Q1 — Smartphone semantic network</summary><p><small>S2 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import networkx as nx
+G=nx.DiGraph()
+for a,b,r in [(&#x27;Smartphone&#x27;,&#x27;Device&#x27;,&#x27;is-a&#x27;),(&#x27;Smartphone&#x27;,&#x27;Battery&#x27;,&#x27;has-part&#x27;),(&#x27;Smartphone&#x27;,&#x27;Camera&#x27;,&#x27;has-part&#x27;),(&#x27;Camera&#x27;,&#x27;Zoom&#x27;,&#x27;has-property&#x27;)]: G.add_edge(a,b,relation=r)
+for a,b,d in G.edges(data=True):print(a,d[&#x27;relation&#x27;],b)</pre><label>Sample input</label><pre>Embedded smartphone relationships</pre><label>Expected output / observation</label><pre>Smartphone is-a Device
+Smartphone has-part Battery
+Smartphone has-part Camera
+Camera has-property Zoom</pre></details>
+<details data-search="7 Insurance forward chaining S10 Q1"><summary>Set 7 · Q2 — Insurance forward chaining</summary><p><small>S10 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">facts={&#x27;valid_policy&#x27;, &#x27;reported_within_24h&#x27;, &#x27;no_fraud_flag&#x27;, &#x27;police_report_filed&#x27;}
+rules=[({&#x27;valid_policy&#x27;, &#x27;reported_within_24h&#x27;}, &#x27;claim_admissible&#x27;), ({&#x27;claim_admissible&#x27;, &#x27;police_report_filed&#x27;}, &#x27;claim_verified&#x27;), ({&#x27;no_fraud_flag&#x27;, &#x27;claim_verified&#x27;}, &#x27;claim_approved&#x27;), ({&#x27;claim_approved&#x27;}, &#x27;release_payment&#x27;)]
+while True:
+    old=facts.copy()
+    for a,b in rules:
+        if a&lt;=facts and b not in facts:
+            facts.add(b); print(b)
+    if facts==old:break</pre><label>Sample input</label><pre>Given four facts</pre><label>Expected output / observation</label><pre>claim_admissible
+claim_verified
+claim_approved
+release_payment</pre></details>
+<details data-search="7 Canteen pie chart S1 Q3"><summary>Set 7 · Q3 — Canteen pie chart</summary><p><small>S1 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import matplotlib.pyplot as plt
+labels=[&#x27;Samosa&#x27;, &#x27;Puff&#x27;, &#x27;Sandwich&#x27;, &#x27;Vada&#x27;, &#x27;Noodles&#x27;, &#x27;Burger&#x27;, &#x27;Fruit Bowl&#x27;]
+values=[9, 6, 8, 5, 10, 7, 5]
+print([round(100*x/sum(values),1) for x in values])
+plt.pie(values,labels=labels,autopct=&#x27;%1.1f%%&#x27;)
+plt.title(&#x27;Favourite Snacks&#x27;); plt.show()</pre><label>Sample input</label><pre>Embedded counts</pre><label>Expected output / observation</label><pre>Pie chart: 18,12,16,10,20,14,10 percent.</pre></details>
+<details data-search="7 Insurance fraud ensemble S5 Q4"><summary>Set 7 · Q4 — Insurance fraud ensemble</summary><p><small>S5 Q4</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd,numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import BaggingClassifier,RandomForestClassifier,AdaBoostClassifier
+from sklearn.metrics import classification_report
+r=np.random.default_rng(42); n=600
+f=pd.DataFrame({&#x27;age&#x27;:r.integers(1,20,n),&#x27;amount&#x27;:r.integers(1000,100000,n),&#x27;tenure&#x27;:r.integers(1,10,n),&#x27;claims&#x27;:r.integers(0,6,n),&#x27;type&#x27;:r.choice([&#x27;minor&#x27;,&#x27;major&#x27;],n),&#x27;days&#x27;:r.integers(0,30,n)})
+y=((f.claims&gt;=4)&amp;(f.days&gt;10)).astype(int); X=pd.get_dummies(f); a,b,c,d=train_test_split(X,y,stratify=y,random_state=42)
+lo,hi=a.amount.quantile([.01,.99]); a=a.copy(); b=b.copy(); a[&#x27;amount&#x27;]=a.amount.clip(lo,hi); b[&#x27;amount&#x27;]=b.amount.clip(lo,hi)
+for m in [BaggingClassifier(random_state=42),RandomForestClassifier(random_state=42),AdaBoostClassifier(random_state=42)]:
+    m.fit(a,c); print(type(m).__name__,classification_report(d,m.predict(b),zero_division=0))</pre><label>Sample input</label><pre>Synthetic insurance records</pre><label>Expected output / observation</label><pre>Three classifier reports.</pre></details>
+</section>
+<section><h2>Set 8</h2>
+<details data-search="8 University course frames S9 Q1"><summary>Set 8 · Q1 — University course frames</summary><p><small>S9 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">class Course:
+    def __init__(self,code,credits=3,instructor=&#x27;TBA&#x27;,semester=1,assessment=&#x27;Exam&#x27;,prerequisite=None):
+        self.code=code; self.credits=credits; self.instructor=instructor; self.semester=semester; self.assessment=assessment; self.prerequisite=prerequisite
+    @property
+    def contact_hours(self):return self.credits*self.factor
+    factor=1
+class TheoryCourse(Course):pass
+class LabCourse(Course):factor=2
+class ProjectCourse(Course):factor=3
+for c in [TheoryCourse(&#x27;T101&#x27;),LabCourse(&#x27;L101&#x27;,2),ProjectCourse(&#x27;P101&#x27;,4)]:print(vars(c),c.contact_hours)</pre><label>Sample input</label><pre>Three course objects</pre><label>Expected output / observation</label><pre>Contact hours: 3, 4, 12; inherited slots printed.</pre></details>
+<details data-search="8 Car backward chaining S6 Q1"><summary>Set 8 · Q2 — Car backward chaining</summary><p><small>S6 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">facts={&#x27;engine_wont_crank&#x27;,&#x27;dashboard_lights_off&#x27;,&#x27;headlights_dim&#x27;}
+rules={&#x27;battery_dead&#x27;:{&#x27;engine_wont_crank&#x27;,&#x27;dashboard_lights_off&#x27;,&#x27;headlights_dim&#x27;},&#x27;starter_fault&#x27;:{&#x27;engine_wont_crank&#x27;,&#x27;dashboard_lights_on&#x27;,&#x27;clicking_sound&#x27;},&#x27;fuel_problem&#x27;:{&#x27;engine_cranks&#x27;,&#x27;fuel_gauge_empty&#x27;}}
+def prove(g):return g in facts or (g in rules and all(prove(x) for x in rules[g]))
+for g in rules:print(g,prove(g))</pre><label>Sample input</label><pre>Given observed facts</pre><label>Expected output / observation</label><pre>battery_dead True
+starter_fault False
+fuel_problem False</pre></details>
+<details data-search="8 K-means from scratch S2 Q4, S9 Q3"><summary>Set 8 · Q3 — K-means from scratch</summary><p><small>S2 Q4, S9 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np,matplotlib.pyplot as plt
+from sklearn.metrics import silhouette_score
+x=np.array([1,2,3,9,10,11,18,24,28],float).reshape(-1,1)
+def km(x,c):
+    c=np.array(c,float).reshape(-1,1)
+    for _ in range(100):
+        y=np.argmin(abs(x-c.T),axis=1); n=np.array([x[y==i].mean() if any(y==i) else c[i,0] for i in range(len(c))]).reshape(-1,1)
+        if np.allclose(n,c):break
+        c=n
+    return y,c
+print(km(x,[1,28]))
+ks=range(2,6); scores=[]; errors=[]
+for k in ks:
+    y,c=km(x,np.linspace(1,28,k)); scores.append(silhouette_score(x,y)); errors.append(((x-c[y])**2).sum())
+plt.plot(list(ks),errors); plt.show(); print(&#x27;Best k:&#x27;,list(ks)[np.argmax(scores)],scores)</pre><label>Sample input</label><pre>Given 1D data, initial centroids 1 and 28</pre><label>Expected output / observation</label><pre>Final two centroids 6 and 23.3333; elbow and silhouette scores.</pre></details>
+<details data-search="8 Power demand neural network "><summary>Set 8 · Q4 — Power demand neural network</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np,pandas as pd
+from sklearn.neural_network import MLPClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+r=np.random.default_rng(42); n=1825
+f=pd.DataFrame({&#x27;demand&#x27;:r.normal(100,10,n),&#x27;temp&#x27;:r.normal(30,4,n),&#x27;humidity&#x27;:r.uniform(30,90,n),&#x27;holiday&#x27;:r.integers(0,2,n)})
+f[&#x27;mean&#x27;]=f.demand.rolling(7).mean(); f[&#x27;weekday&#x27;]=np.arange(n)%7; f[&#x27;prev_temp&#x27;]=f.temp.shift(); f[&#x27;change&#x27;]=f.demand.diff(); f[&#x27;next&#x27;]=f.demand.shift(-1); f=f.dropna(); y=(f[&#x27;next&#x27;]&gt;f.demand).astype(int); X=f.drop(columns=&#x27;next&#x27;); k=int(.8*len(f))
+m=make_pipeline(StandardScaler(),MLPClassifier(hidden_layer_sizes=(32,16),activation=&#x27;relu&#x27;,max_iter=500,random_state=42)); m.fit(X.iloc[:k],y.iloc[:k]); print(&#x27;Accuracy:&#x27;,m.score(X.iloc[k:],y.iloc[k:]))</pre><label>Sample input</label><pre>Synthetic five-year daily data</pre><label>Expected output / observation</label><pre>Test accuracy. MLPClassifier uses ReLU but does not support dropout; use Keras if dropout is mandatory.</pre></details>
+</section>
+<section><h2>Set 9</h2>
+<details data-search="9 Mobile phone frame S8 Q1"><summary>Set 9 · Q1 — Mobile phone frame</summary><p><small>S8 Q1</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">phone={&#x27;brand&#x27;:&#x27;Samsung&#x27;,&#x27;model&#x27;:&#x27;A15&#x27;,&#x27;RAM&#x27;:&#x27;6GB&#x27;,&#x27;storage&#x27;:&#x27;128GB&#x27;,&#x27;battery&#x27;:&#x27;5000mAh&#x27;,&#x27;OS&#x27;:&#x27;Android&#x27;}
+for k,v in phone.items():print(k,&#x27;:&#x27;,v)</pre><label>Sample input</label><pre>Illustrative mobile phone frame</pre><label>Expected output / observation</label><pre>brand : Samsung
+model : A15
+RAM : 6GB
+storage : 128GB
+battery : 5000mAh
+OS : Android</pre></details>
+<details data-search="9 Fuzzy washing machine "><summary>Set 9 · Q2 — Fuzzy washing machine</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np
+x=np.linspace(0,60,601)
+def tri(v,a,b,c):return np.maximum(0,np.minimum((v-a)/(b-a),(c-v)/(c-b)))
+def wash(d,w):
+    low=max(0,1-d/50); mid=max(0,1-abs(d-50)/50); high=max(0,(d-50)/50)
+    light=1-w/10; heavy=w/10
+    short=max(min(low,light),min(low,heavy)); medium=min(mid,light); long=max(min(mid,heavy),min(high,light),min(high,heavy))
+    agg=np.maximum.reduce([np.minimum(short,np.maximum(0,1-x/30)),np.minimum(medium,tri(x,0,30,60)),np.minimum(long,np.maximum(0,(x-30)/30))])
+    return np.sum(x*agg)/np.sum(agg)
+for d,w in [(10,2),(50,6),(90,8)]:print(d,w,round(wash(d,w),2))</pre><label>Sample input</label><pre>Given three test cases; illustrative membership shapes</pre><label>Expected output / observation</label><pre>Three centroid wash times (minutes); values depend on chosen membership functions.</pre></details>
+<details data-search="9 Hierarchical clustering and DBSCAN S2 Q4, S8 Q3"><summary>Set 9 · Q3 — Hierarchical clustering and DBSCAN</summary><p><small>S2 Q4, S8 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import numpy as np,matplotlib.pyplot as plt
+from scipy.cluster.hierarchy import linkage
+from sklearn.datasets import make_circles
+from sklearn.cluster import KMeans,AgglomerativeClustering,DBSCAN
+from sklearn.metrics import adjusted_rand_score
+x=np.array([2,3,7,10,18]).reshape(-1,1)
+for m in [&#x27;single&#x27;,&#x27;complete&#x27;,&#x27;average&#x27;]:print(m,linkage(x,method=m)[:,2])
+X,y=make_circles(n_samples=500,factor=.4,noise=.025,random_state=42)
+for m in [KMeans(2,n_init=10,random_state=42),AgglomerativeClustering(2,linkage=&#x27;complete&#x27;),AgglomerativeClustering(2,linkage=&#x27;single&#x27;),DBSCAN(eps=.12,min_samples=5),DBSCAN(eps=.05,min_samples=5)]:
+    z=m.fit_predict(X); print(type(m).__name__,adjusted_rand_score(y,z)); plt.scatter(*X.T,c=z); plt.show()</pre><label>Sample input</label><pre>Given points and generated rings</pre><label>Expected output / observation</label><pre>Merge heights; five cluster plots and ARI scores.</pre></details>
+<details data-search="9 Machine anomaly detection "><summary>Set 9 · Q4 — Machine anomaly detection</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd,numpy as np
+from sklearn.ensemble import IsolationForest
+r=np.random.default_rng(42); n=200
+f=pd.DataFrame(r.normal(size=(n,5)),columns=[&#x27;temp&#x27;,&#x27;vibration&#x27;,&#x27;pressure&#x27;,&#x27;rpm&#x27;,&#x27;power&#x27;]); f[&#x27;machine&#x27;]=np.repeat([1,2],100); f.loc[50,&#x27;temp&#x27;]=15
+cols=[&#x27;temp&#x27;,&#x27;vibration&#x27;,&#x27;pressure&#x27;,&#x27;rpm&#x27;,&#x27;power&#x27;]
+for c in cols:
+    f[c+&#x27;_mean&#x27;]=f.groupby(&#x27;machine&#x27;)[c].transform(lambda x:x.rolling(5,min_periods=1).mean()); f[c+&#x27;_dev&#x27;]=f[c]-f[c+&#x27;_mean&#x27;]
+X=f.drop(columns=&#x27;machine&#x27;); m=IsolationForest(contamination=.05,random_state=42).fit(X); f[&#x27;score&#x27;]=m.decision_function(X); f[&#x27;anomaly&#x27;]=m.predict(X); print(f[f.anomaly==-1][[&#x27;machine&#x27;,&#x27;score&#x27;]])</pre><label>Sample input</label><pre>Synthetic two-machine readings</pre><label>Expected output / observation</label><pre>Ten flagged readings with anomaly scores (negative = anomaly).</pre></details>
+</section>
+<section><h2>Set 10</h2>
+<details data-search="10 Rain forward chaining S7 Q2"><summary>Set 10 · Q1 — Rain forward chaining</summary><p><small>S7 Q2</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">facts={&#x27;dark_clouds&#x27;, &#x27;high_humidity&#x27;}
+rules=[({&#x27;dark_clouds&#x27;, &#x27;high_humidity&#x27;}, &#x27;rain_likely&#x27;), ({&#x27;rain_likely&#x27;}, &#x27;carry_umbrella&#x27;)]
+while True:
+    old=facts.copy()
+    for a,b in rules:
+        if a&lt;=facts and b not in facts:
+            facts.add(b); print(b)
+    if facts==old:break</pre><label>Sample input</label><pre>Given facts</pre><label>Expected output / observation</label><pre>rain_likely
+carry_umbrella</pre></details>
+<details data-search="10 Bayesian network exact inference "><summary>Set 10 · Q2 — Bayesian network exact inference</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">from itertools import product
+pS={(1,1):.97,(1,0):.92,(0,1):.85,(0,0):.002}
+def p(x,q):return q if x else 1-q
+num=den=mech=stop=0
+for E,M,S in product([0,1],repeat=3):
+    j=p(E,.002)*p(M,.005)*p(S,pS[E,M])*(.85 if S else .04)*(.95 if S else .02)
+    den+=j; num+=E*j; mech+=M*j; stop+=S*j
+print(&#x27;P(E|V,A):&#x27;,num/den); print(&#x27;P(M|V,A):&#x27;,mech/den); print(&#x27;P(S|V,A):&#x27;,stop/den)</pre><label>Sample input</label><pre>CPTs from question; V=A=True</pre><label>Expected output / observation</label><pre>Posterior probabilities for electrical, mechanical and stop.</pre></details>
+<details data-search="10 Pesticide decision tree and Naive Bayes "><summary>Set 10 · Q3 — Pesticide decision tree and Naive Bayes</summary><p><small></small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import pandas as pd,numpy as np
+from sklearn.tree import DecisionTreeClassifier,export_text
+from sklearn.naive_bayes import CategoricalNB
+from sklearn.preprocessing import OrdinalEncoder
+rows=[&#x27;Sunny Hot High Weak No&#x27;,&#x27;Sunny Hot High Strong No&#x27;,&#x27;Cloudy Hot High Weak Yes&#x27;,&#x27;Rainy Mild High Weak Yes&#x27;,&#x27;Rainy Cool Normal Weak Yes&#x27;,&#x27;Rainy Cool Normal Strong No&#x27;,&#x27;Cloudy Cool Normal Strong Yes&#x27;,&#x27;Sunny Mild High Weak No&#x27;,&#x27;Sunny Cool Normal Weak Yes&#x27;,&#x27;Rainy Mild Normal Weak Yes&#x27;,&#x27;Sunny Mild Normal Strong Yes&#x27;,&#x27;Cloudy Mild High Strong Yes&#x27;,&#x27;Cloudy Hot Normal Weak Yes&#x27;,&#x27;Rainy Mild High Strong No&#x27;]
+f=pd.DataFrame([s.split() for s in rows],columns=[&#x27;Weather&#x27;,&#x27;Temp&#x27;,&#x27;Humidity&#x27;,&#x27;Wind&#x27;,&#x27;Spray&#x27;]); y=f.Spray
+def entropy(y):
+    p=y.value_counts(normalize=True); return -sum(p*np.log2(p))
+print(&#x27;Entropy&#x27;,entropy(y),&#x27;Gini&#x27;,1-sum(y.value_counts(normalize=True)**2))
+ig={c:entropy(y)-sum(len(g)/len(f)*entropy(g.Spray) for _,g in f.groupby(c)) for c in f.columns[:-1]}; print(ig,&#x27;Root&#x27;,max(ig,key=ig.get))
+enc=OrdinalEncoder(); X=enc.fit_transform(f.iloc[:,:4]); test=enc.transform(pd.DataFrame([[&#x27;Sunny&#x27;,&#x27;Cool&#x27;,&#x27;High&#x27;,&#x27;Strong&#x27;]],columns=f.columns[:-1]))
+t=DecisionTreeClassifier(criterion=&#x27;entropy&#x27;,random_state=42).fit(X,y); print(export_text(t,feature_names=list(f.columns[:-1]))); m=CategoricalNB(alpha=1).fit(X,y); print(m.predict(test),m.predict_proba(test))</pre><label>Sample input</label><pre>14 given records; Sunny Cool High Strong</pre><label>Expected output / observation</label><pre>Entropy ≈0.9403; Gini ≈0.4592; root Weather; Naive Bayes prediction and probabilities.</pre></details>
+<details data-search="10 Vehicle speed bar chart S2 Q3"><summary>Set 10 · Q4 — Vehicle speed bar chart</summary><p><small>S2 Q3</small></p><button onclick="copyCode(this)">Copy code</button><pre class="code">import matplotlib.pyplot as plt
+labels=[&#x27;Below 20&#x27;, &#x27;20-30&#x27;, &#x27;30-40&#x27;, &#x27;40-50&#x27;, &#x27;50-60&#x27;, &#x27;60-70&#x27;, &#x27;Above 70&#x27;]; counts=[4, 9, 15, 13, 10, 6, 3]
+p=[100*x/sum(counts) for x in counts]
+b=plt.bar(labels,p)
+plt.bar_label(b,fmt=&#x27;%.1f%%&#x27;); plt.xticks(rotation=25)
+plt.ylabel(&#x27;Percentage&#x27;); plt.title(&#x27;Vehicle Speed&#x27;); plt.show()</pre><label>Sample input</label><pre>Embedded counts</pre><label>Expected output / observation</label><pre>Bar chart: 6.7%,15%,25%,21.7%,16.7%,10%,5%.</pre></details>
+</section>
+<script>async function copyCode(b){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select code to copy'}}function filter(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('details').forEach(d=>{d.hidden=!d.dataset.search.toLowerCase().includes(q);if(q&&!d.hidden)d.open=true});document.querySelectorAll('section').forEach(s=>s.hidden=[...s.querySelectorAll('details')].every(d=>d.hidden))}</script></html>
